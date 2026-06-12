@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="HUNTER"/>
+<meta name="theme-color" content="#0a0a0f"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="apple-touch-icon" href="icon-192.png"/>
+<title>Hunter Fitness System</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;background:#0a0a0f;color:#f1f5f9;font-family:'Inter',sans-serif;overscroll-behavior:none;}
+  input,button{font-family:'Inter',sans-serif;}
+  input:focus,button:focus{outline:none;}
+  ::-webkit-scrollbar{width:3px;}
+  ::-webkit-scrollbar-track{background:#0a0a0f;}
+  ::-webkit-scrollbar-thumb{background:#1e293b;border-radius:3px;}
+
+  @keyframes rankPulse{0%,100%{box-shadow:0 0 30px var(--rc),inset 0 0 20px var(--rc);}50%{box-shadow:0 0 60px var(--rc),inset 0 0 30px var(--rc);}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+  @keyframes gateOpen{from{opacity:0;transform:scale(0.92);}to{opacity:1;transform:scale(1);}}
+  @keyframes shimmer{0%{background-position:-200% center;}100%{background-position:200% center;}}
+
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;}
+  #header{flex-shrink:0;background:linear-gradient(180deg,#1a1a2e 0%,#0a0a0f 100%);border-bottom:1px solid #1e293b;padding:env(safe-area-inset-top,12px) 16px 14px;padding-top:max(env(safe-area-inset-top,12px),12px);}
+  #content{flex:1;overflow-y:auto;padding:14px 14px 0;-webkit-overflow-scrolling:touch;}
+  #tabbar{flex-shrink:0;display:flex;background:#0d1117;border-top:1px solid #1e293b;padding-bottom:env(safe-area-inset-bottom,0);}
+  .tab-btn{flex:1;padding:11px 4px 9px;background:none;border:none;border-top:2px solid transparent;color:#475569;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all .15s;}
+  .tab-btn.active{color:#00d4ff;border-top-color:#00d4ff;}
+  .tab-btn .tab-icon{font-size:18px;display:block;margin-bottom:2px;}
+
+  .card{background:#16213e;border:1px solid #1e293b;border-radius:14px;padding:15px;margin-bottom:13px;animation:slideUp .25s ease;}
+  .card-glow{background:#16213e;border-radius:14px;padding:15px;margin-bottom:13px;animation:gateOpen .3s ease;}
+  .section-label{color:#475569;font-size:10px;font-family:'Oswald',sans-serif;letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;}
+  .ex-card{background:#0f172a;border-radius:10px;padding:13px;margin-bottom:9px;border:1px solid #1e293b;transition:border-color .2s;}
+  .ex-card.done{border-color:#00d4ff44;}
+
+  /* Rank badge */
+  .rank-badge-lg{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .rank-circle{border-radius:50%;display:flex;align-items:center;justify-content:center;border-width:3px;border-style:solid;}
+  .rank-letter{font-family:'Oswald',sans-serif;font-weight:700;text-shadow:0 0 12px currentColor;}
+
+  /* Progress bar */
+  .prog-track{width:100%;background:#0f172a;border-radius:8px;height:11px;position:relative;overflow:hidden;border:1px solid #1e293b;}
+  .prog-fill{height:100%;border-radius:8px;transition:width .6s ease;}
+  .prog-tick{position:absolute;top:0;width:1px;height:100%;background:#0f172a;}
+
+  /* Set buttons */
+  .set-btn{width:34px;height:34px;border-radius:6px;border:1.5px solid #334155;background:#0f172a;color:#475569;font-family:'Oswald',sans-serif;font-size:11px;cursor:pointer;transition:all .15s;}
+  .set-btn.done{background:#00d4ff22;border-color:#00d4ff;color:#00d4ff;}
+
+  /* Daily quest cards */
+  .quest-card{flex:1;background:#0f172a;border:1.5px solid #1e293b;border-radius:10px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .2s;user-select:none;}
+  .quest-card.done-run{background:#00d4ff11;border-color:#00d4ff;}
+  .quest-card.done-push{background:#533483;border-color:#a78bfa;}
+
+  /* Editable values */
+  .editable{color:#00d4ff;cursor:pointer;border-bottom:1px dashed #00d4ff55;font-size:13px;}
+  .edit-input{width:54px;background:#0f172a;border:1px solid #00d4ff;border-radius:4px;color:#f1f5f9;font-size:13px;padding:2px 6px;}
+  .edit-confirm{background:#00d4ff22;border:1px solid #00d4ff;border-radius:4px;color:#00d4ff;font-size:11px;padding:2px 8px;cursor:pointer;margin-left:4px;}
+
+  /* Chart */
+  .chart-wrap{background:#0f172a;border-radius:12px;padding:14px 10px;border:1px solid #1e293b;}
+
+  /* Weight log */
+  .stat-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #1e29390a;}
+  .stat-label{color:#64748b;font-size:13px;}
+  .stat-val{font-size:13px;font-weight:600;}
+
+  /* Buttons */
+  .btn{background:#00d4ff22;border:1px solid #00d4ff;color:#00d4ff;border-radius:8px;padding:9px 18px;font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:1px;cursor:pointer;text-transform:uppercase;}
+  .btn-danger{background:#e9456022;border:1px solid #e94560;color:#e94560;}
+
+  /* S-rank unlock screen */
+  #unlock-screen{position:fixed;inset:0;background:#0a0a0f;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:30px;}
+  .gold-text{font-family:'Oswald',sans-serif;font-size:32px;font-weight:700;color:#ffd700;text-shadow:0 0 20px #ffd700;text-align:center;}
+
+  /* Weight input */
+  .w-input{width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#f1f5f9;font-size:17px;padding:11px 14px;}
+
+  /* Plan day card */
+  .plan-day{background:#16213e;border:1px solid #1e293b;border-radius:12px;padding:14px;margin-bottom:10px;}
+  .plan-ex-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid #1e293b;}
+
+  /* History tab */
+  .hist-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #1e293b;}
+  .badge-sm{font-size:10px;font-family:'Oswald',sans-serif;padding:2px 8px;border-radius:20px;border:1px solid;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="header">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div>
+        <div id="header-title" style="font-family:'Oswald',sans-serif;font-size:20px;font-weight:700;">ARISE, HUNTER</div>
+        <div id="header-sub" style="color:#475569;font-size:11px;margin-top:2px;"></div>
+      </div>
+      <div id="header-badge"></div>
+    </div>
+    <div style="margin-top:13px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px;">
+        <span style="color:#64748b;font-size:10px;font-family:'Oswald',sans-serif;letter-spacing:1px;">DAILY QUEST PROGRESS</span>
+        <span id="quest-count" style="font-size:10px;font-family:'Oswald',sans-serif;"></span>
+      </div>
+      <div class="prog-track" style="height:6px;">
+        <div id="daily-prog" class="prog-fill" style="width:0%;background:linear-gradient(90deg,#00d4ff88,#00d4ff);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="content"></div>
+
+  <div id="tabbar">
+    <button class="tab-btn active" onclick="switchTab('today')" id="tab-today">
+      <span class="tab-icon">⚔️</span>Today
+    </button>
+    <button class="tab-btn" onclick="switchTab('weight')" id="tab-weight">
+      <span class="tab-icon">⚖️</span>Weight
+    </button>
+    <button class="tab-btn" onclick="switchTab('plan')" id="tab-plan">
+      <span class="tab-icon">📋</span>Plan
+    </button>
+    <button class="tab-btn" onclick="switchTab('history')" id="tab-history">
+      <span class="tab-icon">📜</span>History
+    </button>
+  </div>
+</div>
+
+<script>
+// ─── Constants ───────────────────────────────────────────────────────────────
+const START_WEIGHT = 85.5;
+const TARGET_WEIGHT = 79;
+const DAY_NAMES = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+
+const RANKS = [
+  { rank:"E", label:"E-Rank Hunter", minPct:0,    color:"#9ca3af", glow:"#9ca3af44", bg:"#1f2937" },
+  { rank:"D", label:"D-Rank Hunter", minPct:14.3, color:"#60a5fa", glow:"#60a5fa44", bg:"#1e3a5f" },
+  { rank:"C", label:"C-Rank Hunter", minPct:28.6, color:"#34d399", glow:"#34d39944", bg:"#064e3b" },
+  { rank:"B", label:"B-Rank Hunter", minPct:42.9, color:"#a78bfa", glow:"#a78bfa44", bg:"#2e1065" },
+  { rank:"A", label:"A-Rank Hunter", minPct:57.2, color:"#f97316", glow:"#f9731644", bg:"#431407" },
+  { rank:"S", label:"S-Rank Hunter", minPct:71.4, color:"#ffd700", glow:"#ffd70066", bg:"#422006" },
+];
+
+const DEFAULT_PLAN = {
+  Monday:    { name:"Chest Day",         exercises:[{name:"Bench Press",sets:3,reps:"10-12"},{name:"Incline Dumbbell Press",sets:3,reps:"10-12"},{name:"Cable Chest Flyes",sets:3,reps:"10-12"}]},
+  Tuesday:   { name:"Leg Day",           exercises:[{name:"Barbell Squats",sets:3,reps:"10-12"},{name:"Leg Press",sets:3,reps:"10-12"},{name:"Romanian Deadlift",sets:3,reps:"10-12"}]},
+  Wednesday: { name:"Shoulders Day",     exercises:[{name:"Overhead Press",sets:3,reps:"10-12"},{name:"Lateral Raises",sets:3,reps:"10-12"},{name:"Face Pulls",sets:3,reps:"10-12"}]},
+  Thursday:  { name:"Biceps & Triceps",  exercises:[{name:"Barbell Curls",sets:3,reps:"10-12"},{name:"Tricep Pushdowns",sets:3,reps:"10-12"},{name:"Hammer Curls",sets:3,reps:"10-12"}]},
+  Friday:    { name:"Back Day",          exercises:[{name:"Pull-Ups",sets:3,reps:"10-12"},{name:"Barbell Rows",sets:3,reps:"10-12"},{name:"Lat Pulldowns",sets:3,reps:"10-12"}]},
+  Saturday:  { name:"Leg Day",           exercises:[{name:"Lunges",sets:3,reps:"10-12"},{name:"Hack Squats",sets:3,reps:"10-12"},{name:"Leg Curls",sets:3,reps:"10-12"}]},
+  Sunday:    { name:"Rest Day",          exercises:[]},
+};
+
+// ─── State ───────────────────────────────────────────────────────────────────
+function loadState() {
+  try { const r = localStorage.getItem("hunter_v3"); if(r) return JSON.parse(r); } catch{}
+  return null;
+}
+function saveState() {
+  try { localStorage.setItem("hunter_v3", JSON.stringify(STATE)); } catch{}
+}
+
+const saved = loadState();
+const today = new Date();
+const todayStr = today.toISOString().slice(0,10);
+const todayName = DAY_NAMES[today.getDay()];
+
+const STATE = saved || {
+  weightLog: { [todayStr]: START_WEIGHT },
+  workoutPlan: JSON.parse(JSON.stringify(DEFAULT_PLAN)),
+  dailyGoals: { runKm: 5, pushups: 10 },
+  completedToday: {},
+  lastCompletedDate: todayStr,
+  workoutHistory: {},
+};
+
+// Reset completion if new day
+if (STATE.lastCompletedDate !== todayStr) {
+  // Save yesterday's completion to history
+  if (STATE.lastCompletedDate) {
+    STATE.workoutHistory[STATE.lastCompletedDate] = {
+      completed: JSON.parse(JSON.stringify(STATE.completedToday)),
+      day: DAY_NAMES[new Date(STATE.lastCompletedDate + "T12:00:00").getDay()],
+    };
+  }
+  STATE.completedToday = {};
+  STATE.lastCompletedDate = todayStr;
+  saveState();
+}
+
+let currentTab = "today";
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+function getRankInfo(w) {
+  const totalLoss = START_WEIGHT - TARGET_WEIGHT;
+  const lost = Math.max(0, START_WEIGHT - w);
+  const pct = Math.min(100, (lost / totalLoss) * 100);
+  const rank = RANKS.slice().reverse().find(r => pct >= r.minPct) || RANKS[0];
+  return { pct, rank };
+}
+
+function latestWeight() {
+  const dates = Object.keys(STATE.weightLog).sort();
+  return dates.length ? STATE.weightLog[dates[dates.length-1]] : START_WEIGHT;
+}
+
+function getWeekDates() {
+  const day = today.getDay();
+  return Array.from({length:7}, (_,i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() - day + i);
+    return d.toISOString().slice(0,10);
+  });
+}
+
+function questProgress() {
+  const plan = STATE.workoutPlan[todayName];
+  const totalSets = plan.exercises.reduce((a,e) => a + e.sets, 0);
+  const doneSets = plan.exercises.reduce((a,e,i) => a + ((STATE.completedToday[`ex_${i}`]||[]).length), 0);
+  const runDone = !!STATE.completedToday.run;
+  const pushDone = !!STATE.completedToday.pushups;
+  const total = totalSets + 2;
+  const done = doneSets + (runDone?1:0) + (pushDone?1:0);
+  return { total, done, pct: total > 0 ? (done/total)*100 : 0 };
+}
+
+function rankBadgeHTML(rank, pct, size="lg") {
+  const lg = size === "lg";
+  const sz = lg ? 96 : 50;
+  const fs = lg ? 40 : 21;
+  const anim = rank.rank === "S" ? `animation:rankPulse 2s infinite;--rc:${rank.glow};` : "";
+  return `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:${lg?10:5}px;">
+      <div style="width:${sz}px;height:${sz}px;border-radius:50%;background:${rank.bg};border:${lg?3:2}px solid ${rank.color};box-shadow:0 0 ${lg?28:13}px ${rank.glow},inset 0 0 ${lg?18:9}px ${rank.glow};display:flex;align-items:center;justify-content:center;${anim}">
+        <span style="font-family:'Oswald',sans-serif;font-size:${fs}px;font-weight:700;color:${rank.color};text-shadow:0 0 12px ${rank.color};letter-spacing:-1px;">${rank.rank}</span>
+      </div>
+      ${lg ? `<div style="text-align:center;"><div style="color:${rank.color};font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;">${rank.label}</div><div style="color:#64748b;font-size:11px;margin-top:3px;">${pct.toFixed(1)}% progress to S-Rank</div></div>` : ""}
+    </div>`;
+}
+
+function progressBarHTML(pct, rank) {
+  const ticks = RANKS.slice(1).map(r => `<div class="prog-tick" style="left:${r.minPct}%"></div>`).join("");
+  return `<div class="prog-track"><div class="prog-fill" style="width:${pct}%25;background:linear-gradient(90deg,${rank.color}88,${rank.color});box-shadow:0 0 10px ${rank.glow};"></div>${ticks}</div>`;
+}
+
+// ─── Render Functions ─────────────────────────────────────────────────────────
+
+function renderHeader() {
+  const w = latestWeight();
+  const {pct, rank} = getRankInfo(w);
+  const {total, done, pct: qpct} = questProgress();
+  document.getElementById("header-title").style.color = rank.color;
+  document.getElementById("header-title").style.textShadow = `0 0 10px ${rank.color}`;
+  document.getElementById("header-sub").textContent = `${todayName} · ${today.toLocaleDateString("en-SG",{day:"numeric",month:"short"})}`;
+  document.getElementById("header-badge").innerHTML = rankBadgeHTML(rank, pct, "sm");
+  document.getElementById("quest-count").textContent = `${done}/${total}`;
+  document.getElementById("quest-count").style.color = rank.color;
+  document.getElementById("daily-prog").style.width = qpct + "%";
+  document.getElementById("daily-prog").style.background = `linear-gradient(90deg,${rank.color}88,${rank.color})`;
+}
+
+function renderToday() {
+  const w = latestWeight();
+  const {pct, rank} = getRankInfo(w);
+  const plan = STATE.workoutPlan[todayName];
+  const isRest = todayName === "Sunday";
+  const runDone = !!STATE.completedToday.run;
+  const pushDone = !!STATE.completedToday.pushups;
+
+  // Rank progress card
+  let html = `<div class="card-glow" style="border:1px solid ${rank.color}44;box-shadow:0 0 20px ${rank.color}11;text-align:center;padding:22px 14px;">
+    ${rankBadgeHTML(rank, pct, "lg")}
+    <div style="margin-top:14px;">${progressBarHTML(pct, rank)}</div>
+    <div style="display:flex;justify-content:space-between;margin-top:5px;">
+      ${RANKS.map(r=>`<span style="font-size:9px;color:${pct>=r.minPct?r.color:'#334155'};font-family:'Oswald',sans-serif;">${r.rank}</span>`).join("")}
+    </div>
+    <div style="margin-top:12px;color:#64748b;font-size:12px;">
+      Current: <span style="color:#f1f5f9;font-weight:600;">${w} kg</span> &nbsp;·&nbsp;
+      Target: <span style="color:#ffd700;font-weight:600;">${TARGET_WEIGHT} kg</span> &nbsp;·&nbsp;
+      Lost: <span style="color:${rank.color};font-weight:600;">${Math.max(0,START_WEIGHT-w).toFixed(1)} kg</span>
+    </div>
+  </div>`;
+
+  // Daily quests
+  html += `<div class="card">
+    <div class="section-label">Daily Quests</div>
+    <div style="display:flex;gap:10px;">
+      <div class="quest-card${runDone?' done-run':''}" onclick="toggleDaily('run')">
+        <div style="font-size:24px;">🏃</div>
+        <div style="color:${runDone?'#00d4ff':'#94a3b8'};font-family:'Oswald',sans-serif;font-size:11px;margin-top:5px;">
+          <span class="editable" onclick="event.stopPropagation();editNum('dailyGoals.runKm',this)">${STATE.dailyGoals.runKm}</span> km Run
+        </div>
+        ${runDone?`<div style="color:#00d4ff;font-size:10px;margin-top:4px;font-family:'Oswald',sans-serif;">COMPLETE ✓</div>`:''}
+      </div>
+      <div class="quest-card${pushDone?' done-push':''}" onclick="toggleDaily('pushups')">
+        <div style="font-size:24px;">💪</div>
+        <div style="color:${pushDone?'#a78bfa':'#94a3b8'};font-family:'Oswald',sans-serif;font-size:11px;margin-top:5px;">
+          <span class="editable" onclick="event.stopPropagation();editNum('dailyGoals.pushups',this)">${STATE.dailyGoals.pushups}</span> Pushups
+        </div>
+        ${pushDone?`<div style="color:#a78bfa;font-size:10px;margin-top:4px;font-family:'Oswald',sans-serif;">COMPLETE ✓</div>`:''}
+      </div>
+    </div>
+  </div>`;
+
+  // Today's workout
+  const dayIcon = isRest ? "😴" : {Monday:"🏋️",Friday:"🏋️",Tuesday:"🦵",Saturday:"🦵",Wednesday:"⚡",Thursday:"💪"}[todayName] || "⚡";
+  html += `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <div>
+        <div class="section-label">${todayName}</div>
+        <div style="font-family:'Oswald',sans-serif;font-size:18px;color:#f1f5f9;">${plan.name}</div>
+      </div>
+      <span style="font-size:28px;">${dayIcon}</span>
+    </div>`;
+
+  if (isRest) {
+    html += `<div style="color:#475569;font-size:13px;text-align:center;padding:20px 0;">System Message: Rest and recover, Hunter.<br><span style="color:#334155;font-size:11px;">Your strength grows in silence.</span></div>`;
+  } else {
+    plan.exercises.forEach((ex, i) => {
+      const completedSets = STATE.completedToday[`ex_${i}`] || [];
+      const allDone = completedSets.length >= ex.sets;
+      let sets = "";
+      for (let s = 0; s < ex.sets; s++) {
+        const done = completedSets.includes(s);
+        sets += `<button class="set-btn${done?' done':''}" onclick="toggleSet(${i},${s})">${done?"✓":(s+1)}</button>`;
+      }
+      html += `<div class="ex-card${allDone?' done':''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px;">
+          <div>
+            <span style="color:${allDone?'#00d4ff':'#f1f5f9'};font-weight:600;font-size:14px;">${ex.name}</span>
+            ${allDone?`<span style="color:#00d4ff;font-size:10px;margin-left:8px;font-family:'Oswald',sans-serif;">✓ DONE</span>`:""}
+          </div>
+          <div style="color:#64748b;font-size:11px;">
+            <span class="editable" onclick="editExNum('${todayName}',${i},'sets',this)">${ex.sets}</span>s ×
+            <span class="editable" onclick="editExReps('${todayName}',${i},this)">${ex.reps}</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">${sets}<span style="color:#475569;font-size:11px;margin-left:3px;">${ex.reps} reps</span></div>
+      </div>`;
+    });
+  }
+  html += `</div>`;
+
+  // Complete day button
+  if (!isRest) {
+    const {done,total} = questProgress();
+    const allComplete = done >= total && total > 0;
+    html += `<div style="text-align:center;margin-bottom:16px;">
+      <button class="btn" style="${allComplete?`background:#00d4ff22;border-color:#00d4ff;color:#00d4ff;`:`background:#1e293b;border-color:#334155;color:#475569;`}" onclick="markDayComplete()" ${allComplete?'':''}>
+        ${allComplete ? "⚔️ DAY COMPLETE — WELL DONE, HUNTER" : `${done}/${total} TASKS DONE`}
+      </button>
+    </div>`;
+  }
+
+  document.getElementById("content").innerHTML = html;
+}
+
+function renderWeight() {
+  const w = latestWeight();
+  const {rank} = getRankInfo(w);
+  const weekDates = getWeekDates();
+  const entries = weekDates.map(d => ({ date:d, weight: STATE.weightLog[d]||null, dayName: DAY_NAMES[new Date(d+"T12:00:00").getDay()] }));
+  const known = entries.filter(e=>e.weight!==null).map(e=>e.weight);
+  const minW = known.length ? Math.min(...known,TARGET_WEIGHT)-0.8 : TARGET_WEIGHT-1;
+  const maxW = known.length ? Math.max(...known)+0.8 : START_WEIGHT+1;
+  const range = maxW - minW || 1;
+
+  // SVG chart
+  const W=320, H=130, PL=38, PR=14, PT=18, PB=28;
+  const iW=W-PL-PR, iH=H-PT-PB;
+  const cx = i => PL + (i/6)*iW;
+  const cy = w => PT + iH - ((w-minW)/range)*iH;
+  const tY = cy(TARGET_WEIGHT);
+
+  let dots="", line="", pts=[];
+  entries.forEach((e,i) => {
+    if (e.weight) { pts.push(`${cx(i)},${cy(e.weight)}`); }
+  });
+  if (pts.length > 1) line = `<polyline points="${pts.join(' ')}" fill="none" stroke="#00d4ff" stroke-width="2" stroke-linejoin="round"/>`;
+  entries.forEach((e,i) => {
+    if (e.weight) {
+      dots += `<circle cx="${cx(i)}" cy="${cy(e.weight)}" r="5" fill="#00d4ff" stroke="#0f172a" stroke-width="2"/>`;
+      dots += `<text x="${cx(i)}" y="${cy(e.weight)-9}" fill="#00d4ff" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">${e.weight}</text>`;
+    }
+  });
+  const yLabels = [minW, (minW+maxW)/2, maxW].map(wl =>
+    `<text x="${PL-5}" y="${cy(wl)+4}" fill="#475569" font-size="9" text-anchor="end" font-family="Inter,sans-serif">${wl.toFixed(1)}</text>`
+  ).join("");
+  const xLabels = entries.map((e,i) =>
+    `<text x="${cx(i)}" y="${H-4}" fill="${e.date===todayStr?'#00d4ff':'#475569'}" font-size="9" text-anchor="middle" font-family="Inter,sans-serif">${e.dayName.slice(0,3)}</text>`
+  ).join("");
+  const gridLines = [0,1,2,3,4,5,6].map(i=>
+    `<line x1="${cx(i)}" y1="${PT}" x2="${cx(i)}" y2="${PT+iH}" stroke="#1e293b" stroke-width="1"/>`
+  ).join("");
+
+  const chartSVG = `<svg width="${W}" height="${H}" style="overflow:visible;max-width:100%;display:block;">
+    ${gridLines}
+    <line x1="${PL}" y1="${tY}" x2="${W-PR}" y2="${tY}" stroke="#ffd70055" stroke-width="1" stroke-dasharray="4 4"/>
+    <text x="${W-PR+2}" y="${tY+4}" fill="#ffd700" font-size="9" font-family="Inter,sans-serif">Goal</text>
+    ${yLabels}${line}${dots}${xLabels}
+  </svg>`;
+
+  const totalLost = Math.max(0, START_WEIGHT - w);
+  const remaining = Math.max(0, w - TARGET_WEIGHT);
+
+  let html = `<div class="card">
+    <div class="section-label">Log Today's Weight</div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <input type="number" step="0.1" min="40" max="200" id="w-inp" class="w-input" placeholder="${w} kg" style="flex:1;"/>
+      <button class="btn" onclick="logWeight()">LOG</button>
+    </div>
+  </div>
+  <div class="chart-wrap" style="margin-bottom:13px;">
+    <div class="section-label" style="margin-bottom:10px;">Weekly Weight Chart</div>
+    ${chartSVG}
+  </div>
+  <div class="card">
+    <div class="section-label">Stats</div>
+    ${[
+      ["Starting Weight", `${START_WEIGHT} kg`, "#94a3b8"],
+      ["Current Weight",  `${w} kg`,            "#f1f5f9"],
+      ["Target Weight",   `${TARGET_WEIGHT} kg`, "#ffd700"],
+      ["Total to Lose",   `${(START_WEIGHT-TARGET_WEIGHT).toFixed(1)} kg`, "#94a3b8"],
+      ["Lost So Far",     `${totalLost.toFixed(1)} kg`, rank.color],
+      ["Remaining",       `${remaining.toFixed(1)} kg`, remaining>0?"#e94560":"#34d399"],
+    ].map(([l,v,c])=>`<div class="stat-row"><span class="stat-label">${l}</span><span class="stat-val" style="color:${c};">${v}</span></div>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="section-label">Full Weight History</div>
+    ${Object.keys(STATE.weightLog).sort().reverse().map(d => {
+      const dn = DAY_NAMES[new Date(d+"T12:00:00").getDay()];
+      const wt = STATE.weightLog[d];
+      const diff = STATE.weightLog[d] - START_WEIGHT;
+      return `<div class="hist-row">
+        <div><div style="color:#f1f5f9;font-size:13px;">${new Date(d+"T12:00:00").toLocaleDateString("en-SG",{day:"numeric",month:"short",year:"numeric"})}</div><div style="color:#475569;font-size:11px;">${dn}</div></div>
+        <div style="text-align:right;"><div style="color:#f1f5f9;font-size:14px;font-weight:600;">${wt} kg</div><div style="color:${diff<0?'#34d399':'#e94560'};font-size:11px;">${diff<0?diff.toFixed(1):('+'+Math.abs(diff).toFixed(1))} kg</div></div>
+      </div>`;
+    }).join("") || `<div style="color:#475569;font-size:13px;text-align:center;padding:12px 0;">No weight entries yet.</div>`}
+  </div>`;
+
+  document.getElementById("content").innerHTML = html;
+}
+
+function renderPlan() {
+  let html = `<div class="card" style="border-color:#00d4ff33;">
+    <div class="section-label">Weekly Workout Plan</div>
+    <div style="color:#64748b;font-size:12px;">Tap any number to edit sets or reps.</div>
+  </div>`;
+
+  Object.entries(STATE.workoutPlan).forEach(([day, {name, exercises}]) => {
+    const isToday = day === todayName;
+    const {rank} = getRankInfo(latestWeight());
+    html += `<div class="plan-day" style="${isToday?`border-color:${rank.color}55;`:''}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:${exercises.length?10:0}px;">
+        <div>
+          <div style="color:#64748b;font-size:10px;font-family:'Oswald',sans-serif;letter-spacing:2px;">${day.toUpperCase()}</div>
+          <div style="font-family:'Oswald',sans-serif;font-size:16px;color:#f1f5f9;margin-top:2px;">${name}</div>
+        </div>
+        ${isToday?`<span style="color:${rank.color};font-size:10px;font-family:'Oswald',sans-serif;background:${rank.color}22;padding:3px 9px;border-radius:20px;border:1px solid ${rank.color}44;">TODAY</span>`:''}
+      </div>
+      ${exercises.map((ex,i) => `
+        <div class="plan-ex-row">
+          <span style="color:#94a3b8;font-size:13px;">${ex.name}</span>
+          <span style="color:#64748b;font-size:12px;">
+            <span class="editable" onclick="editExNum('${day}',${i},'sets',this)">${ex.sets}</span>s ×
+            <span class="editable" onclick="editExReps('${day}',${i},this)">${ex.reps}</span>
+          </span>
+        </div>`).join("")}
+      ${exercises.length===0?`<div style="color:#334155;font-size:12px;font-style:italic;padding-top:4px;">Rest. Recover. Return stronger.</div>`:''}
+    </div>`;
+  });
+
+  document.getElementById("content").innerHTML = html;
+}
+
+function renderHistory() {
+  const allDates = Object.keys(STATE.workoutHistory).sort().reverse();
+  let html = `<div class="card">
+    <div class="section-label">Workout History</div>
+    <div style="color:#64748b;font-size:12px;">Every completed session recorded here.</div>
+  </div>`;
+
+  if (!allDates.length) {
+    html += `<div class="card" style="text-align:center;padding:30px 14px;">
+      <div style="font-size:32px;margin-bottom:10px;">📜</div>
+      <div style="color:#475569;font-size:13px;">No history yet, Hunter.<br><span style="color:#334155;font-size:11px;">Complete your first session to begin your legend.</span></div>
+    </div>`;
+  } else {
+    allDates.forEach(date => {
+      const h = STATE.workoutHistory[date];
+      const dayPlan = STATE.workoutPlan[h.day] || {name:"Unknown",exercises:[]};
+      const totalSets = dayPlan.exercises.reduce((a,e)=>a+e.sets,0);
+      const doneSets = dayPlan.exercises.reduce((a,e,i)=>a+((h.completed[`ex_${i}`]||[]).length),0);
+      const runDone = !!h.completed.run;
+      const pushDone = !!h.completed.pushups;
+      const pct = (totalSets+2) > 0 ? Math.round(((doneSets + (runDone?1:0) + (pushDone?1:0))/(totalSets+2))*100) : 0;
+      const d = new Date(date+"T12:00:00");
+      const {rank} = getRankInfo(latestWeight());
+      html += `<div class="card" style="margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="color:#f1f5f9;font-size:14px;font-weight:600;">${d.toLocaleDateString("en-SG",{weekday:"long",day:"numeric",month:"short"})}</div>
+            <div style="color:#64748b;font-size:12px;margin-top:2px;">${dayPlan.name}</div>
+          </div>
+          <span style="font-size:13px;font-family:'Oswald',sans-serif;color:${pct>=80?'#34d399':pct>=50?'#ffd700':'#e94560'};">${pct}%</span>
+        </div>
+        <div style="margin-top:9px;display:flex;gap:7px;flex-wrap:wrap;">
+          ${runDone?`<span class="badge-sm" style="color:#00d4ff;border-color:#00d4ff44;background:#00d4ff11;">🏃 Run</span>`:''}
+          ${pushDone?`<span class="badge-sm" style="color:#a78bfa;border-color:#a78bfa44;background:#a78bfa11;">💪 Pushups</span>`:''}
+          ${dayPlan.exercises.map((ex,i)=>{
+            const s = (h.completed[`ex_${i}`]||[]).length;
+            const all = s >= ex.sets;
+            return `<span class="badge-sm" style="color:${all?'#34d399':'#475569'};border-color:${all?'#34d39944':'#33415544'};background:${all?'#34d39911':'transparent'};">${ex.name.split(" ")[0]} ${s}/${ex.sets}s</span>`;
+          }).join("")}
+        </div>
+      </div>`;
+    });
+  }
+
+  document.getElementById("content").innerHTML = html;
+}
+
+// ─── Actions ─────────────────────────────────────────────────────────────────
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-"+tab).classList.add("active");
+  document.getElementById("content").scrollTop = 0;
+  render();
+}
+
+function render() {
+  renderHeader();
+  if (currentTab === "today") renderToday();
+  else if (currentTab === "weight") renderWeight();
+  else if (currentTab === "plan") renderPlan();
+  else if (currentTab === "history") renderHistory();
+}
+
+function toggleDaily(key) {
+  STATE.completedToday[key] = !STATE.completedToday[key];
+  saveState();
+  render();
+}
+
+function toggleSet(exIdx, setIdx) {
+  const key = `ex_${exIdx}`;
+  const sets = STATE.completedToday[key] || [];
+  STATE.completedToday[key] = sets.includes(setIdx) ? sets.filter(s=>s!==setIdx) : [...sets, setIdx];
+  saveState();
+  renderHeader();
+  renderToday();
+  // Check if S rank achieved
+  const w = latestWeight();
+  const {pct} = getRankInfo(w);
+  if (pct >= 100) showSRankUnlock();
+}
+
+function logWeight() {
+  const inp = document.getElementById("w-inp");
+  const w = parseFloat(inp.value);
+  if (!isNaN(w) && w > 0 && w < 300) {
+    STATE.weightLog[todayStr] = w;
+    saveState();
+    inp.value = "";
+    render();
+    const {pct} = getRankInfo(w);
+    if (pct >= 100) showSRankUnlock();
+  }
+}
+
+function markDayComplete() {
+  render();
+}
+
+function showSRankUnlock() {
+  if (document.getElementById("unlock-screen")) return;
+  const el = document.createElement("div");
+  el.id = "unlock-screen";
+  el.innerHTML = `
+    <div style="font-size:60px;animation:rankPulse 1.5s infinite;--rc:#ffd70066;">🏆</div>
+    <div class="gold-text">S-RANK ACHIEVED</div>
+    <div style="color:#ffd700;font-family:'Oswald',sans-serif;font-size:18px;letter-spacing:3px;text-align:center;">GOAL REACHED: ${TARGET_WEIGHT} KG</div>
+    <div style="color:#94a3b8;font-size:13px;text-align:center;line-height:1.7;">You have risen from E-Rank to S-Rank Hunter.<br>The system acknowledges your power.</div>
+    <button class="btn" onclick="document.getElementById('unlock-screen').remove()">CONTINUE →</button>`;
+  document.body.appendChild(el);
+}
+
+// ─── Inline editing ───────────────────────────────────────────────────────────
+
+function editNum(path, el) {
+  const parts = path.split(".");
+  const current = parts.reduce((o,k)=>o[k], STATE);
+  const inp = document.createElement("input");
+  inp.type = "number"; inp.min = 1; inp.value = current; inp.className = "edit-input";
+  const btn = document.createElement("button");
+  btn.textContent = "✓"; btn.className = "edit-confirm";
+  const finish = () => {
+    const v = parseInt(inp.value);
+    if (!isNaN(v) && v > 0) {
+      let obj = STATE;
+      for (let i = 0; i < parts.length-1; i++) obj = obj[parts[i]];
+      obj[parts[parts.length-1]] = v;
+      saveState();
+    }
+    render();
+  };
+  btn.onclick = finish;
+  inp.onkeydown = e => { if(e.key==="Enter") finish(); if(e.key==="Escape") render(); };
+  const wrap = document.createElement("span");
+  wrap.appendChild(inp); wrap.appendChild(btn);
+  el.replaceWith(wrap);
+  inp.focus(); inp.select();
+}
+
+function editExNum(day, exIdx, field, el) {
+  const current = STATE.workoutPlan[day].exercises[exIdx][field];
+  const inp = document.createElement("input");
+  inp.type = "number"; inp.min = 1; inp.value = current; inp.className = "edit-input";
+  const btn = document.createElement("button");
+  btn.textContent = "✓"; btn.className = "edit-confirm";
+  const finish = () => {
+    const v = parseInt(inp.value);
+    if (!isNaN(v) && v > 0) {
+      STATE.workoutPlan[day].exercises[exIdx][field] = v;
+      saveState();
+    }
+    render();
+  };
+  btn.onclick = finish;
+  inp.onkeydown = e => { if(e.key==="Enter") finish(); if(e.key==="Escape") render(); };
+  const wrap = document.createElement("span");
+  wrap.appendChild(inp); wrap.appendChild(btn);
+  el.replaceWith(wrap);
+  inp.focus(); inp.select();
+}
+
+function editExReps(day, exIdx, el) {
+  const current = STATE.workoutPlan[day].exercises[exIdx].reps;
+  const inp = document.createElement("input");
+  inp.type = "text"; inp.value = current; inp.placeholder = "10-12";
+  inp.style.cssText = "width:70px;background:#0f172a;border:1px solid #00d4ff;border-radius:4px;color:#f1f5f9;font-size:13px;padding:2px 6px;";
+  const btn = document.createElement("button");
+  btn.textContent = "✓"; btn.className = "edit-confirm";
+  const finish = () => {
+    if (inp.value.trim()) {
+      STATE.workoutPlan[day].exercises[exIdx].reps = inp.value.trim();
+      saveState();
+    }
+    render();
+  };
+  btn.onclick = finish;
+  inp.onkeydown = e => { if(e.key==="Enter") finish(); if(e.key==="Escape") render(); };
+  const wrap = document.createElement("span");
+  wrap.appendChild(inp); wrap.appendChild(btn);
+  el.replaceWith(wrap);
+  inp.focus(); inp.select();
+}
+
+// ─── Service Worker Registration ─────────────────────────────────────────────
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
